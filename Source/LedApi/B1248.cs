@@ -22,10 +22,14 @@ namespace LedApi
 
         public void SetMessage(string text)
         {
-            if(text.Length != 4)
-                throw new ArgumentException("This API is currently only tested with a word of length 4.");
-            //if(text.Length > 50)
-            //    throw new ArgumentException("This API is currently only tested to 50 bytes or less. Feel free to contribute to improve this!");
+            if(text.Length == 0)
+            {
+                Clear();
+                return;
+            }
+                
+            if (text.Length > 250)
+                throw new ArgumentException("This device only supports messages up to 250 characters in length.");
 
             var data = new List<byte>();
             data.Add(0); //lead byte
@@ -36,22 +40,26 @@ namespace LedApi
 
         void AddDataCommand(List<byte> data, string text)
         {
+            var remainingBytes = new List<byte>();
+            remainingBytes.AddRange(new byte[] { 0x35, 0x31, 0x42 });                           //speed setting, message number, style setting
+            remainingBytes.Add(Convert.ToByte(text.Length));                                    //length of string
+            remainingBytes.AddRange(Encoding.ASCII.GetBytes(text));                             //string bytes
+            remainingBytes.AddRange(Enumerable.Repeat((byte)0, 256 - remainingBytes.Count));    //zero padding
+
             for (int i = 0; i != 4; ++i)
             {
-                data.AddRange(new byte[] {2, 0x31, 6, Convert.ToByte(0x40 * i)}); //command and address bytes
-                int bytesRemaining = 64;
-                if (i == 0)
-                {
-                    data.AddRange(new byte[] {0x35, 0x31, 0x42}); // speed setting, message number, style setting 
-                    data.Add(Convert.ToByte(text.Length));
-                    bytesRemaining -= 4;
+                var thisChunk = remainingBytes.Take(64).ToArray();
+                remainingBytes.RemoveRange(0, 64);
 
-                    data.AddRange(Encoding.ASCII.GetBytes(text));
-                    bytesRemaining -= text.Length;
-                }
-                data.AddRange(Enumerable.Repeat((byte)0, bytesRemaining));
-                data.Add(Convert.ToByte(data.Skip(data.Count - 67).Take(67).Sum(v => (int) v) % 256));
+                data.AddRange(new byte[] {2, 0x31, 6, Convert.ToByte(0x40 * i)}); //command and address bytes
+                data.AddRange(thisChunk);
+                data.Add(Convert.ToByte(data.Skip(data.Count - 67).Take(67).Sum(v => (int) v) % 256));  //checksum
             }
+        }
+
+        public void Clear()
+        {
+            _port.Send(new byte[] {0, 2, 0x33, 0});
         }
     }
 }
