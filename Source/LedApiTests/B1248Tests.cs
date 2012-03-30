@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using LedApi;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -7,26 +9,51 @@ using Rhino.Mocks;
 
 namespace LedApiTests
 {
+    /// <summary>
+    /// I used Free Serial Port Monitor (http://www.serial-port-monitor.com/) on Windows XP x86 to sniff the test data.
+    /// </summary>
     [TestClass]
     public class B1248Tests
     {
+        /// <summary>
+        /// 
+        ///00 02 31 06 00 35 31 42 04 54 65 73 74 00 00 00   ..1..51B.Test...
+        ///00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00   ................
+        ///00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00   ................
+        ///00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00   ................
+        ///00 00 00 00 00 83 02 31 06 40 00 00 00 00 00 00   ......1.@......
+        ///00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00   ................
+        ///00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00   ................
+        ///00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00   ................
+        ///00 00 00 00 00 00 00 00 00 00 77 02 31 06 80 00   ..........w.1..
+        ///00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00   ................
+        ///00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00   ................
+        ///00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00   ................
+        ///00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 B7   ...............·
+        ///02 31 06 C0 00 00 00 00 00 00 00 00 00 00 00 00   .1.À............
+        ///00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00   ................
+        ///00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00   ................
+        ///00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00   ................
+        ///00 00 00 00 F7 02 33 01                           ....÷.3.   
+        /// 
+        /// </summary>
         [TestMethod]
-        public void Message_sent_should_be_of_correct_format()
+        public void Message_sent_should_be_of_correct_format_for_Test()
         {
             var mock = MockRepository.GenerateMock<ICommunicationsPort>();
             var led = new B1248(mock);
             
             led.SetMessage("Test");
 
-            byte[] expected = ConvertHexStringToBytes(
+            var expected = ConvertHexStringToBytes(
                     "00 02 31 06 00 35 31 42 04 54 65 73 74 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 83 02 31 06 40 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 77 02 31 06 80 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 B7 02 31 06 C0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F7 02 33 01");
 
             mock.AssertWasCalled(c => c.Send(Arg<byte[]>.List.Equal(expected)));
         }
 
-        private byte[] ConvertHexStringToBytes(string s)
+        IEnumerable<byte> ConvertHexStringToBytes(string readable)
         {
-            throw new NotImplementedException();
+            return readable.Split(new[] {' '}).Select(l => byte.Parse(l, NumberStyles.HexNumber));
         }
     }
 }
