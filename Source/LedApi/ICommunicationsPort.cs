@@ -1,9 +1,10 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace LedApi
 {
     public interface ICommunicationsPort
     {
-        void Send(IEnumerable<byte> data);
+        Task Send(IEnumerable<byte> data);
     }
 }

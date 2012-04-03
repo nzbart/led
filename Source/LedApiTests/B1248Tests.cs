@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading.Tasks;
+using FluentAssertions;
 using LedApi;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Rhino;
@@ -39,10 +41,10 @@ namespace LedApiTests
         [TestMethod]
         public void Message_sent_should_be_of_correct_format_for_Test()
         {
-            var mock = MockRepository.GenerateMock<ICommunicationsPort>();
+            var mock = CreateMockCommunicationsPort();
             var led = new B1248(mock);
             
-            led.SetMessage("Test");
+            led.SetMessage("Test").Wait();
 
             var expected = ConvertHexStringToBytes("00 02 31 06 00 35 31 42 04 54 65 73 74 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 83 02 31 06 40 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 77 02 31 06 80 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 B7 02 31 06 C0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F7 02 33 01");
 
@@ -72,10 +74,10 @@ namespace LedApiTests
         [TestMethod]
         public void Message_sent_should_be_of_correct_format_for_60_character_string()
         {
-            var mock = MockRepository.GenerateMock<ICommunicationsPort>();
+            var mock = CreateMockCommunicationsPort();
             var led = new B1248(mock);
 
-            led.SetMessage("123456789012345678901234567890123456789012345678901234567890");
+            led.SetMessage("123456789012345678901234567890123456789012345678901234567890").Wait();
 
             var expected = ConvertHexStringToBytes("00 02 31 06 00 35 31 42 3C 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 69 02 31 06 40 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 77 02 31 06 80 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 B7 02 31 06 C0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F7 02 33 01");
 
@@ -105,10 +107,10 @@ namespace LedApiTests
         [TestMethod]
         public void Message_sent_should_be_of_correct_format_for_70_character_string()
         {
-            var mock = MockRepository.GenerateMock<ICommunicationsPort>();
+            var mock = CreateMockCommunicationsPort();
             var led = new B1248(mock);
 
-            led.SetMessage("1234567890123456789012345678901234567890123456789012345678901234567890");
+            led.SetMessage("1234567890123456789012345678901234567890123456789012345678901234567890").Wait();
 
             var expected = ConvertHexStringToBytes("00 02 31 06 00 35 31 42 46 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 73 02 31 06 40 31 32 33 34 35 36 37 38 39 30 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 84 02 31 06 80 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 B7 02 31 06 C0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F7 02 33 01");
 
@@ -138,10 +140,10 @@ namespace LedApiTests
         [TestMethod]
         public void Message_sent_should_be_of_correct_format_for_250_character_string()
         {
-            var mock = MockRepository.GenerateMock<ICommunicationsPort>();
+            var mock = CreateMockCommunicationsPort();
             var led = new B1248(mock);
 
-            led.SetMessage("1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890");
+            led.SetMessage("1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890").Wait();
 
             var expected = ConvertHexStringToBytes("00 02 31 06 00 35 31 42 FA 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 27 02 31 06 40 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 8F 02 31 06 80 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 DF 02 31 06 C0 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 31 32 33 34 35 36 37 38 39 30 00 00 AE 02 33 01");
 
@@ -151,10 +153,10 @@ namespace LedApiTests
         [TestMethod]
         public void Message_sent_should_be_of_correct_format_for_empty_string()
         {
-            var mock = MockRepository.GenerateMock<ICommunicationsPort>();
+            var mock = CreateMockCommunicationsPort();
             var led = new B1248(mock);
 
-            led.SetMessage("");
+            led.SetMessage("").Wait();
 
             var expected = ConvertHexStringToBytes("00 02 33 00");
 
@@ -164,7 +166,7 @@ namespace LedApiTests
         [TestMethod]
         public void Message_sent_should_be_of_correct_format_for_Clear_message()
         {
-            var mock = MockRepository.GenerateMock<ICommunicationsPort>();
+            var mock = CreateMockCommunicationsPort();
             var led = new B1248(mock);
 
             led.Clear();
@@ -175,12 +177,20 @@ namespace LedApiTests
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void Should_throw_ArgumentException_for_messages_longer_than_250_characters()
         {
             var led = new B1248(null);
 
-            led.SetMessage(new string('a', 251));
+            led.Invoking(x => x.SetMessage(new string('a', 251)).Wait())
+                .ShouldThrow<AggregateException>()
+                .Where(ex => ex.InnerExceptions.OfType<ArgumentException>().Any());
+        }
+
+        static ICommunicationsPort CreateMockCommunicationsPort()
+        {
+            var mock = MockRepository.GenerateMock<ICommunicationsPort>();
+            mock.Expect(c => c.Send(Arg<IEnumerable<byte>>.Is.Anything)).Return(Task.Run(() => { }));
+            return mock;
         }
 
         IEnumerable<byte> ConvertHexStringToBytes(string readable)

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO.Ports;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace LedApi
 {
@@ -13,15 +14,18 @@ namespace LedApi
             _portNumber = portNumber;
         }
 
-        public void Send(IEnumerable<byte> data)
+        public async Task Send(IEnumerable<byte> data)
         {
-            using(var port = new SerialPort("COM" + _portNumber))
+            await Task.Run(() =>
             {
-                port.BaudRate = 38400;
-                port.Open();
-                byte[] buffer = data.ToArray();
-                port.Write(buffer, 0, buffer.Length);
-            }
+                using (var port = new SerialPort("COM" + _portNumber))
+                {
+                    port.BaudRate = 38400;
+                    port.Open();
+                    byte[] buffer = data.ToArray();
+                    port.Write(buffer, 0, buffer.Length);
+                }
+            });
         }
     }
 }
