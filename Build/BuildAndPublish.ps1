@@ -3,6 +3,8 @@ $scriptFolder = Split-Path -Path $MyInvocation.MyCommand.Definition -Parent
 
 $ErrorActionPreference = 'Stop'
 
+pushd
+
 #Get latest and ensure folder is clean
 if(test-path $buildFolder) {
     cd $buildFolder
@@ -51,4 +53,13 @@ if(!$?) {
     throw "Tests failed."
 }
 
-#TODO: If this is a release version (i.e. currently tagged), build and release NuGet package
+#If this is a release version (i.e. currently tagged), build and release NuGet package
+if($isReleaseVersion) {
+    $nuget = join-path -Resolve $scriptFolder "..\Source\.nuget\NuGet.exe"
+    & $nuget pack LedApi\LedApi.csproj
+    if(!$?) {
+        throw "Failed to build NuGet package."
+    }
+}
+
+popd
