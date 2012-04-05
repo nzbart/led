@@ -54,13 +54,16 @@ if(!$?) {
     throw "Tests failed."
 }
 
-#If this is a release version (i.e. currently tagged), build and release NuGet package
+#build NuGet package
+$nuget = join-path -Resolve $scriptFolder "..\Source\.nuget\NuGet.exe"
+& $nuget pack LedApi\LedApi.csproj -Prop Configuration=Release
+if(!$?) {
+    throw "Failed to build NuGet package."
+}
+
+#If this is a release version (i.e. currently tagged), publish to NuGet
 if($isReleaseVersion) {
-    $nuget = join-path -Resolve $scriptFolder "..\Source\.nuget\NuGet.exe"
-    & $nuget pack LedApi\LedApi.csproj -Prop Configuration=Release
-    if(!$?) {
-        throw "Failed to build NuGet package."
-    }
+    #TODO: publish
 }
 
 popd
