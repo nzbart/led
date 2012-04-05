@@ -2,9 +2,7 @@
 
 $ErrorActionPreference = 'Stop'
 
-if((split-path (Get-Location) -leaf) -ne 'Source') {
-    throw "This script must be run from within the Source folder."
-}
+pushd (join-path -resolve $scriptFolder ..\Source)
 
 #Build
 msbuild LedApi.sln /p:Configuration=Release /m
@@ -23,3 +21,5 @@ if(!$?) {
 if(!$?) {
     throw "Failed to build NuGet package."
 }
+
+popd

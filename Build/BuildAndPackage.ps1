@@ -2,9 +2,7 @@
 
 $ErrorActionPreference = 'Stop'
 
-if((split-path (Get-Location) -leaf) -ne 'Source') {
-    throw "This script must be run from within the Source folder."
-}
+pushd (join-path -resolve $scriptFolder ..\Source)
 
 #Read latest version tag
 $tag = git describe --match v* --tags
@@ -37,3 +35,5 @@ dir -r -i AssemblyInfo.cs | % {
 if($isReleaseVersion) {
     #TODO: publish
 }
+
+popd

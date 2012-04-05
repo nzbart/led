@@ -17,8 +17,8 @@ else {
     cd $buildFolder
     git clone https://bartj@bitbucket.org/bartj/led.git .
 }
-cd Source
+cd Build
 
-& (join-path $scriptFolder BuildAndPackage.ps1)
+BuildAndPackage.ps1
 
 popd
