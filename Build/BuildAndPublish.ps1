@@ -8,8 +8,9 @@ pushd
 #Get latest and ensure folder is clean
 if(test-path $buildFolder) {
     cd $buildFolder
-    git pull
     git clean -d -x -f
+    git reset --hard
+    git pull
 }
 else {
     md $buildFolder
