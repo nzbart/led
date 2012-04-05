@@ -19,6 +19,6 @@ else {
 }
 cd Build
 
-BuildAndPackage.ps1
+.\BuildAndPackage.ps1
 
 popd
