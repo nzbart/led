@@ -18,7 +18,7 @@ if($isReleaseVersion) {
     $revision = 0
     $semanticVersionSuffix = ''
 } else {
-    $minor++
+    $patch++
     $revision = $parts[1]
     $semanticVersionSuffix = '-build-' + $parts[1]
 }
