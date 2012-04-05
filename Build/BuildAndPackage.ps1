@@ -33,7 +33,11 @@ dir -r -i AssemblyInfo.cs | % {
 
 #if this is a release version (i.e. currently tagged), publish to NuGet
 if($isReleaseVersion) {
-    #TODO: publish
+    echo "Publishing package to NuGet..."
+    .nuget\nuget.exe push (dir LedApi\bin\Release\LedApi.*.nupkg).FullName
+    if(!$?) {
+        throw "Failed to push package to NuGet.org."
+    }
 }
 
 popd
