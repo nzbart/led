@@ -1,23 +1,10 @@
-﻿$buildFolder = join-path $env:temp Build\Led
-$scriptFolder = Split-Path -Path $MyInvocation.MyCommand.Definition -Parent
+﻿$scriptFolder = Split-Path -Path $MyInvocation.MyCommand.Definition -Parent
 
 $ErrorActionPreference = 'Stop'
 
-pushd
-
-#Get latest and ensure folder is clean
-if(test-path $buildFolder) {
-    cd $buildFolder
-    git clean -d -x -f
-    git reset --hard
-    git pull
+if((split-path (Get-Location) -leaf) -ne 'Source') {
+    throw "This script must be run from within the Source folder."
 }
-else {
-    md $buildFolder
-    cd $buildFolder
-    git clone https://bartj@bitbucket.org/bartj/led.git .
-}
-cd Source
 
 #Read latest version tag
 $tag = git describe --match v* --tags
@@ -50,5 +37,3 @@ dir -r -i AssemblyInfo.cs | % {
 if($isReleaseVersion) {
     #TODO: publish
 }
-
-popd
