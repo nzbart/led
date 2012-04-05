@@ -57,7 +57,7 @@ if(!$?) {
 #If this is a release version (i.e. currently tagged), build and release NuGet package
 if($isReleaseVersion) {
     $nuget = join-path -Resolve $scriptFolder "..\Source\.nuget\NuGet.exe"
-    & $nuget pack LedApi\LedApi.csproj
+    & $nuget pack LedApi\LedApi.csproj -Prop Configuration=Release
     if(!$?) {
         throw "Failed to build NuGet package."
     }
