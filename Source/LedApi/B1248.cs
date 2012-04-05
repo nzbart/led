@@ -38,7 +38,7 @@ namespace LedApi
             await _port.Send(data.ToArray());
         }
 
-        void AddDataCommand(List<byte> data, string text)
+        static void AddDataCommand(List<byte> data, string text)
         {
             var remainingBytes = new List<byte>();
             remainingBytes.AddRange(new byte[] { 0x35, 0x31, 0x42 });                           //speed setting, message number, style setting
