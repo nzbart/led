@@ -20,7 +20,7 @@ namespace LedApi
             _port = port;
         }
 
-        public void SetMessage(string text)
+        public async Task SetMessage(string text)
         {
             if(text.Length == 0)
             {
@@ -35,10 +35,10 @@ namespace LedApi
             data.Add(0); //lead byte
             AddDataCommand(data, text);
             data.AddRange(new byte[] {2, 0x33, 1});
-            _port.Send(data.ToArray());
+            await _port.Send(data.ToArray());
         }
 
-        void AddDataCommand(List<byte> data, string text)
+        static void AddDataCommand(List<byte> data, string text)
         {
             var remainingBytes = new List<byte>();
             remainingBytes.AddRange(new byte[] { 0x35, 0x31, 0x42 });                           //speed setting, message number, style setting
